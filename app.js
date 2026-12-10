@@ -5667,6 +5667,56 @@
     toast(ccOn ? '💬 כתוביות פועלות' : 'כתוביות כבויות');
   }
 
+  // Load a subtitle file (SRT or VTT) the user picks, and show it over the video — the practical way to get
+  // Hebrew translation onto a movie or series. Best for VOD; on a live stream the timing won't line up.
+  var subTrack = null;
+  function toSeconds(t) {
+    var m = t.replace(',', '.').match(/(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)/);
+    if (!m) return 0;
+    return (parseInt(m[1] || 0, 10) * 3600) + (parseInt(m[2], 10) * 60) + parseFloat(m[3]);
+  }
+  function parseSubs(text) {
+    text = text.replace(/^﻿/, '').replace(/\r/g, '');
+    var cues = [], blocks = text.split(/\n\n+/);
+    for (var i = 0; i < blocks.length; i++) {
+      var lines = blocks[i].split('\n').filter(function (l) { return l.trim() !== ''; });
+      if (!lines.length) continue;
+      if (/^WEBVTT/i.test(lines[0])) continue;
+      if (/^\d+$/.test(lines[0].trim())) lines.shift();
+      if (!lines.length) continue;
+      var tm = lines[0].match(/([\d:,.]+)\s*-->\s*([\d:,.]+)/);
+      if (!tm) continue;
+      var txt = lines.slice(1).join('\n').replace(/<[^>]+>/g, '');
+      if (txt) cues.push({ s: toSeconds(tm[1]), e: toSeconds(tm[2]), t: txt });
+    }
+    return cues;
+  }
+  function openSubtitleFile() {
+    var inp = document.getElementById('sub-file');
+    if (!inp) return;
+    inp.value = '';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var cues = parseSubs(String(r.result));
+          if (!cues.length) { toast('הקובץ ריק או לא נתמך'); return; }
+          var v = el.video;
+          if (subTrack) { try { subTrack.mode = 'disabled'; } catch (e) { } }
+          subTrack = v.addTextTrack('subtitles', 'תרגום', 'he');
+          var Cue = window.VTTCue || window.TextTrackCue;
+          for (var i = 0; i < cues.length; i++) { try { subTrack.addCue(new Cue(cues[i].s, cues[i].e, cues[i].t)); } catch (e) { } }
+          subTrack.mode = 'showing'; ccOn = true; syncCcButton();
+          toast('💬 תרגום נטען · ' + cues.length + ' שורות');
+        } catch (e) { toast('שגיאה בקריאת הקובץ'); }
+      };
+      r.readAsText(f, 'utf-8');
+    };
+    inp.click();
+  }
+
   function setMediaSession(ch) {
     if (!('mediaSession' in navigator) || !ch) return;
     try {
@@ -5680,7 +5730,7 @@
 
   function startPlay(m, ch) {
     setMediaSession(ch);
-    ccOn = false; syncCcButton();
+    ccOn = false; subTrack = null; syncCcButton();
     var done = function () {
       if (state.stallTimer) { clearTimeout(state.stallTimer); state.stallTimer = null; }
       spinner(false);
@@ -7248,7 +7298,6 @@
       case 'fav': if (ch) toggleFav(ch); break;
       case 'favorites': if (inPlayer) closePlayer(true); if (state.cats.some(function (c) { return c.id === 'FAVORITES'; })) { selectCategory('FAVORITES'); focusGrid(0); } else toast('אין עדיין מועדפים – הוסיפו ⭐ מתפריט האפשרויות'); break;
       case 'dub': if (inPlayer) toggleDub(); else if (ch && foreign(ch)) watchDubbed(ch); else toggleDub(); break;
-      case 'captions': toggleCaptions(); break;
       case 'picture': setSetting('pic', cycle(PICS, S.pic)); toast('✨ מצב תמונה: ' + label(PICS, S.pic)); break;
       case 'aspect': setSetting('aspect', cycle(ASPECTS, S.aspect)); toast('🖼️ ' + label(ASPECTS, S.aspect)); break;
       case 'drawer': if (inPlayer) openDrawer(); else focusRail(state.railIdx); break;
@@ -8643,6 +8692,8 @@
     else if (a === 'cast') openCastDialog(state.playing);
     else if (a === 'server') switchBackupServer();
     else if (a === 'multiview') openMultiView(state.playing);
+    else if (a === 'captions') toggleCaptions();
+    else if (a === 'loadsub') openSubtitleFile();
     if (PHONE) haptic('tick');
     showOsd();
   }

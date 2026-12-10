@@ -201,6 +201,8 @@ window.ITV_UI = (function (I) {
           '<button class="obtn ph" data-act="cast" id="ob-cast" title="שידור לטלוויזיה">' + I('cast') + '<span>שידור</span></button>' +
           '<button class="obtn ph" data-act="dub" title="דיבוב לעברית">' + I('mic') + '<span>דיבוב</span></button>' +
           '<button class="obtn ph" data-act="captions" id="ob-cc" title="כתוביות">' + I('cc') + '<span>כתוביות</span></button>' +
+          '<button class="obtn ph" data-act="loadsub" title="טען קובץ תרגום">' + I('cc') + '<span>תרגום</span></button>' +
+          '<input type="file" id="sub-file" accept=".srt,.vtt" style="display:none">' +
           '<button class="obtn ph hidden" data-act="pip" id="ob-pip" title="חלון צף">' + I('pip') + '</button>' +
           '<button class="obtn" data-act="menu" title="אפשרויות (שרת / פיצול)">' + I('more') + '<span>אפשרויות</span></button>' +
           '<button class="obtn" data-act="fullscreen" title="מסך מלא">' + I('fullscreen') + '</button>' +

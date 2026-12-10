@@ -2,7 +2,7 @@
 // Schedules come from epg.json (tools/make_epg.py). app.js creates this once with the few things it shares.
 window.ITVGuide = function (api) {
   'use strict';
-  var REMOTE_EPG = 'https://dor2500.github.io/israel-tv-plus/epg.json';
+  var REMOTE_EPG = 'https://hurihaba-beep.github.io/israel-tv-plus/epg.json';
   var DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
   var MONTHS = ['בינואר', 'בפברואר', 'במרץ', 'באפריל', 'במאי', 'ביוני', 'ביולי', 'באוגוסט', 'בספטמבר', 'באוקטובר', 'בנובמבר', 'בדצמבר'];
   var SCALE = 0.8;   // rem per minute in the grid
@@ -94,7 +94,7 @@ window.ITVGuide = function (api) {
     if (!ch) return '';
     var rel = (ch.logo || '').replace(/^\/+/, '');
     var local = (window.ITV_BASE || '') + rel;
-    var remote = 'https://dor2500.github.io/israel-tv-plus/' + rel;
+    var remote = 'https://hurihaba-beep.github.io/israel-tv-plus/' + rel;
     return '<img class="tv-logo" alt="" src="' + esc(local) + '" onerror="if(this.src!=\'' + esc(remote) + '\'){this.src=\'' + esc(remote) + '\';}else{this.style.visibility=\'hidden\';}">';
   }
   // A programme's own picture when the feed has one, otherwise the channel logo on a dark card.

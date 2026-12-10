@@ -153,7 +153,7 @@ window.ITV_UI = (function (I) {
 
   // ---------------------------------------------------------------- player
   '<div class="player hidden" id="player">' +
-    '<div class="video-box"><video id="video" playsinline webkit-playsinline preload="auto"></video></div>' +
+    '<div class="video-box"><video id="video" playsinline webkit-playsinline x-webkit-airplay="allow" preload="auto"></video></div>' +
     '<div class="radio-view hidden" id="radio-view"><div class="radio-card">' +
       '<div class="radio-logo"><img id="radio-logo" alt=""><div class="mono hidden" id="radio-mono"></div></div>' +
       '<h2 id="radio-name"></h2><div class="radio-live"><span class="live-dot"></span> רדיו בשידור חי</div>' +
@@ -199,8 +199,6 @@ window.ITV_UI = (function (I) {
           '<button class="obtn hidden" data-act="server" id="ob-server" title="החלף שרת שידור">' + I('server') + '<span id="ob-server-label">שרת 1/1</span></button>' +
           '<button class="obtn ph" data-act="cast" id="ob-cast" title="שידור לטלוויזיה">' + I('cast') + '<span>שידור</span></button>' +
           '<button class="obtn ph" data-act="dub" title="דיבוב לעברית">' + I('mic') + '<span>דיבוב</span></button>' +
-          '<button class="obtn" data-act="ai_similar" title="ערוץ דומה מומלץ AI"><span>⚡ דומה AI</span></button>' +
-          '<button class="obtn" data-act="ai_ask" title="עוזר AI חכם"><span>✨ AI</span></button>' +
           '<button class="obtn ph hidden" data-act="pip" id="ob-pip" title="חלון צף">' + I('pip') + '</button>' +
           '<button class="obtn" data-act="menu" title="אפשרויות (שרת / פיצול)">' + I('more') + '<span>אפשרויות</span></button>' +
           '<button class="obtn" data-act="fullscreen" title="מסך מלא">' + I('fullscreen') + '</button>' +

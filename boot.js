@@ -11,10 +11,17 @@
  */
 (function () {
   'use strict';
-  var REMOTE = 'https://dor2500.github.io/israel-tv-plus/';
+  var REMOTE = 'https://hurihaba-beep.github.io/israel-tv-plus/';
   var BUILD = window.ITV_BUILD || { version: '0', code: 0, shell: 0 };
   var isSite = location.protocol === 'https:' || location.protocol === 'http:';
   var store = window.localStorage;
+  // iPhone / iPad (iPadOS reports a Mac with touch); "standalone" = opened from the Home Screen icon
+  var ua = navigator.userAgent;
+  window.ITV_IOS = /iP(hone|od|ad)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (window.ITV_IOS) {
+    document.documentElement.classList.add('ios');
+    if (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) document.documentElement.classList.add('ios-standalone');
+  }
   var live = null;
 
   function get(k) { try { return store.getItem(k); } catch (e) { return null; } }

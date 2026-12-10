@@ -5644,6 +5644,29 @@
   // The app never mutes a channel you watch: every channel starts with full sound, and only the TV's own mute key
   // silences it. The one silent picture is the TV browse screen's background preview (state.preview), and
   // atvWatch() turns its sound on the moment it becomes the player.
+  // Subtitles/closed-captions: toggles the text tracks the live stream itself carries (works with the
+  // native iOS HLS player). Many Israeli streams carry none; then we say so instead of pretending.
+  var ccOn = false;
+  function captionTracks() {
+    var v = el.video, out = [];
+    try { var tt = v && v.textTracks; if (tt) for (var i = 0; i < tt.length; i++) { var k = tt[i].kind; if (k === 'subtitles' || k === 'captions') out.push(tt[i]); } } catch (e) { }
+    return out;
+  }
+  function syncCcButton() {
+    var b = document.getElementById('ob-cc');
+    if (b) b.classList.toggle('on', ccOn);
+  }
+  function toggleCaptions() {
+    var tracks = captionTracks();
+    if (!tracks.length) { ccOn = false; syncCcButton(); toast('אין כתוביות בערוץ הזה'); return; }
+    ccOn = !ccOn;
+    var want = null;
+    if (ccOn) { for (var i = 0; i < tracks.length; i++) if (/he|iw|heb|עבר/i.test(tracks[i].language || tracks[i].label || '')) { want = tracks[i]; break; } if (!want) want = tracks[0]; }
+    for (var j = 0; j < tracks.length; j++) tracks[j].mode = (tracks[j] === want) ? 'showing' : 'disabled';
+    syncCcButton();
+    toast(ccOn ? '💬 כתוביות פועלות' : 'כתוביות כבויות');
+  }
+
   function setMediaSession(ch) {
     if (!('mediaSession' in navigator) || !ch) return;
     try {
@@ -5657,6 +5680,7 @@
 
   function startPlay(m, ch) {
     setMediaSession(ch);
+    ccOn = false; syncCcButton();
     var done = function () {
       if (state.stallTimer) { clearTimeout(state.stallTimer); state.stallTimer = null; }
       spinner(false);
@@ -7224,6 +7248,7 @@
       case 'fav': if (ch) toggleFav(ch); break;
       case 'favorites': if (inPlayer) closePlayer(true); if (state.cats.some(function (c) { return c.id === 'FAVORITES'; })) { selectCategory('FAVORITES'); focusGrid(0); } else toast('אין עדיין מועדפים – הוסיפו ⭐ מתפריט האפשרויות'); break;
       case 'dub': if (inPlayer) toggleDub(); else if (ch && foreign(ch)) watchDubbed(ch); else toggleDub(); break;
+      case 'captions': toggleCaptions(); break;
       case 'picture': setSetting('pic', cycle(PICS, S.pic)); toast('✨ מצב תמונה: ' + label(PICS, S.pic)); break;
       case 'aspect': setSetting('aspect', cycle(ASPECTS, S.aspect)); toast('🖼️ ' + label(ASPECTS, S.aspect)); break;
       case 'drawer': if (inPlayer) openDrawer(); else focusRail(state.railIdx); break;

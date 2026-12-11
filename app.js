@@ -5792,10 +5792,13 @@
       chLogo.src = ch.logo || 'icon.png';
       chLogo.onerror = function () { chLogo.src = 'icon.png'; };
     }
-    el.perrorTitle.textContent = insecure ? 'הערוץ פועל באפליקציה' : 'סליחה, תקלה זמנית בשידור';
+    var geoLocked = /mako-streaming\.akamaized\.net|keshet|reshet|13tv|now14|kan\.org\.il|kancdn/i.test(streamUrl(ch) || ch.url || '');
+    el.perrorTitle.textContent = insecure ? 'הערוץ פועל באפליקציה' : (geoLocked ? 'הערוץ זמין מישראל בלבד' : 'סליחה, תקלה זמנית בשידור');
     el.perrorDesc.textContent = insecure
       ? 'הערוץ משדר ב-HTTP, ודפדפנים חוסמים שידור כזה מאתר מאובטח. באפליקציות טלוויזיה, אנדרואיד ומחשב השידור פועל תקין.'
-      : ('אנו מתנצלים על אי הנוחות. השידור בערוץ "' + ch.name + '" אינו זמין כעת.' + (reason ? ' (' + reason + ')' : ''));
+      : geoLocked
+        ? ('ערוץ "' + ch.name + '" פתוח לצפייה מישראל בלבד. אם אתה בישראל והערוץ לא עולה: ודא שאין VPN או DNS שמנתב אותך לחו"ל, ונסה שוב. (ההרשאה מגיעה משרתי הערוץ הרשמיים.)')
+        : ('אנו מתנצלים על אי הנוחות. השידור בערוץ "' + ch.name + '" אינו זמין כעת.' + (reason ? ' (' + reason + ')' : ''));
     var hasAltServers = cands && cands.length > 1;
     if (el.perrorSwitch) toggleClass(el.perrorSwitch, 'hidden', !hasAltServers);
     el.perror.classList.remove('hidden');
